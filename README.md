@@ -8,6 +8,17 @@
 
 </div>
 
+## 🎨 NEUBRUTALIST POSTER GALLERY
+
+15 original, animated project-inspired posters. Each SVG is a separate, scalable design with bold colors, heavy outlines, and reduced-motion support.
+
+<table>
+<tr><td align="center"><img src="assets/neubrutalism-posters/01.svg" alt="Animated poster 1: ADD IT UP" width="100%" /></td><td align="center"><img src="assets/neubrutalism-posters/02.svg" alt="Animated poster 2: TAP TO CALCULATE" width="100%" /></td><td align="center"><img src="assets/neubrutalism-posters/03.svg" alt="Animated poster 3: SCIENTIFIC MODE" width="100%" /></td><td align="center"><img src="assets/neubrutalism-posters/04.svg" alt="Animated poster 4: PAPER TAPE" width="100%" /></td><td align="center"><img src="assets/neubrutalism-posters/05.svg" alt="Animated poster 5: NUMBER WORDS" width="100%" /></td></tr>
+<tr><td align="center"><img src="assets/neubrutalism-posters/06.svg" alt="Animated poster 6: REPLAY THE MATH" width="100%" /></td><td align="center"><img src="assets/neubrutalism-posters/07.svg" alt="Animated poster 7: KEY BY KEY" width="100%" /></td><td align="center"><img src="assets/neubrutalism-posters/08.svg" alt="Animated poster 8: POWER PLAY" width="100%" /></td><td align="center"><img src="assets/neubrutalism-posters/09.svg" alt="Animated poster 9: PERCENT POINT" width="100%" /></td><td align="center"><img src="assets/neubrutalism-posters/10.svg" alt="Animated poster 10: CLEAN SLATE" width="100%" /></td></tr>
+<tr><td align="center"><img src="assets/neubrutalism-posters/11.svg" alt="Animated poster 11: FAST INPUT" width="100%" /></td><td align="center"><img src="assets/neubrutalism-posters/12.svg" alt="Animated poster 12: NO EXTRA TOOLS" width="100%" /></td><td align="center"><img src="assets/neubrutalism-posters/13.svg" alt="Animated poster 13: CHECK THE RESULT" width="100%" /></td><td align="center"><img src="assets/neubrutalism-posters/14.svg" alt="Animated poster 14: MATH IN MOTION" width="100%" /></td><td align="center"><img src="assets/neubrutalism-posters/15.svg" alt="Animated poster 15: CALC ONE" width="100%" /></td></tr>
+</table>
+
+
 <table>
 <tr><td width="55%" valign="top">
 
