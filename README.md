@@ -1,37 +1,62 @@
-<p align="center"><img src="assets/hero.svg" alt="Calc One, a tactile calculator in one HTML file" width="100%"></p>
+<div align="center">
 
-<p align="center">
-  <a href="https://mohamed-mma.github.io/calculator/"><b>Open the live demo</b></a>
-  &nbsp;|&nbsp; <a href="LICENSE">GPL-3.0</a>
-</p>
+# CALC ONE
 
-Calc One is a calculator with an LCD display, chunky 3D keys, and a few tricks other calculators don't have.
-It is a single `index.html` file: no build step, no dependencies.
+**A TACTILE CALCULATOR IN ONE HTML FILE**
 
-<p align="center"><img src="assets/features.svg" alt="Features: scientific keys, paper tape, Arabic words, scale line, replay link, key music" width="100%"></p>
+[![LIVE DEMO](https://img.shields.io/badge/LIVE-DEMO-FFD93D?style=for-the-badge&labelColor=111111)](https://mohamed-mma.github.io/calculator/) [![GPL-3.0](https://img.shields.io/badge/LICENSE-GPL--3.0-7CC8FF?style=for-the-badge&labelColor=111111)](LICENSE)
 
-## Replay links
+</div>
 
-Press some keys, tap **Replay link**, and send the URL. Whoever opens it watches the calculator press the same keys and reach the same result.
+<table>
+<tr><td width="55%" valign="top">
 
-<p align="center"><img src="assets/replay.svg" alt="A replay link and the paper tape it produces" width="100%"></p>
+## ⚡ FEATURES
 
-## Keyboard
+- LCD-style display
+- 3D tactile keys
+- Scientific operations
+- Paper tape
+- Arabic number words
+- Replay links
+- Keyboard support
+- Key sounds
 
-| Key | Action |
-| --- | --- |
-| `0-9` `.` | Enter numbers |
-| `+` `-` `*` `/` `^` `%` | Operations |
-| `Enter` or `=` | Calculate |
-| `Backspace` | Delete last digit |
+</td><td width="45%" valign="top">
+
+## 🧰 STACK
+
+```text
+ONE INDEX.HTML
+HTML5
+CSS3
+JAVASCRIPT
+NO DEPENDENCIES
+```
+
+</td></tr>
+</table>
+
+## 🔗 REPLAY LINKS
+
+Press keys, tap **Replay link**, and share the generated URL. Opening it reproduces the key sequence and result.
+
+## ⌨️ SHORTCUTS
+
+| KEY | ACTION |
+|---|---|
+| `0-9` `.` | Numbers |
+| `+ - * / ^ %` | Operations |
+| `Enter` / `=` | Calculate |
+| `Backspace` | Delete |
 | `Esc` | Clear |
 
-## Run it
+## 🚀 RUN
 
-Open `index.html` in a browser, or enable GitHub Pages (Settings, Pages, branch `main`).
+Open `index.html` directly in a modern browser, or deploy the repository with GitHub Pages.
 
-## License
+<div align="center">
 
-Copyright (C) 2026 mohamed-Mma.
-Released under the [GNU General Public License v3.0](LICENSE). You may use, study and modify this code,
-but any distributed version, modified or not, must stay open source under the same license and keep the original copyright notice.
+**Built by [Mohamed Mahmoud](https://github.com/mohamed-Mma)**
+
+</div>
