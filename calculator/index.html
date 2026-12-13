@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<!--
+  Calc One - a tactile calculator
+  Copyright (C) 2026 mohamed-Mma
+  https://github.com/mohamed-Mma/calculator
+
+  This program is free software: you can redistribute it and/or modify it under
+  the terms of the GNU General Public License as published by the Free Software
+  Foundation, either version 3 of the License, or (at your option) any later
+  version. This program is distributed WITHOUT ANY WARRANTY; see the LICENSE file
+  or <https://www.gnu.org/licenses/gpl-3.0.html> for details.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calc One</title>
+<meta name="description" content="A tactile calculator with an LCD display, keyboard support and history.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#1b2227; --body:#dcdfd8; --body-lo:#c3c7bf; --ink:#1c2420;
+  --lcd:#b9c99b; --lcd-ink:#24301d; --orange:#ff5a1f; --orange-lo:#d9420c;
+  --key:#f3f4ef; --key-lo:#b4b8ae; --dark:#2c353b; --dark-lo:#11171a;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{
+  background:radial-gradient(1200px 700px at 20% -10%,#2a343b,transparent 60%),var(--bg);
+  display:grid;place-items:center;padding:20px;
+  font-family:'Space Grotesk',system-ui,sans-serif;color:var(--ink);
+}
+.calc{
+  width:min(360px,100%);background:var(--body);border-radius:34px;padding:22px;
+  box-shadow:0 2px 0 #fff8 inset,0 -6px 0 var(--body-lo) inset,0 40px 80px #000a,0 10px 0 #0006;
+}
+.lcd{
+  background:var(--lcd);color:var(--lcd-ink);border-radius:18px;padding:14px 18px 12px;
+  box-shadow:0 6px 14px #3a4a2c88 inset,0 0 0 4px var(--body-lo),0 0 0 6px #fff7;
+  font-family:'DM Mono',ui-monospace,monospace;min-height:122px;
+  display:flex;flex-direction:column;justify-content:space-between;cursor:copy;position:relative;
+}
+.lcd::after{content:"";position:absolute;inset:0;border-radius:18px;pointer-events:none;
+  background:repeating-linear-gradient(0deg,#0000 0 2px,#2a3a2012 2px 3px)}
+.top{display:flex;justify-content:space-between;font-size:12px;opacity:.65;height:16px}
+.expr{font-size:15px;text-align:right;opacity:.7;min-height:20px;overflow:hidden;white-space:nowrap}
+.main{font-size:44px;font-weight:500;text-align:right;white-space:nowrap;overflow:hidden;letter-spacing:-1px;line-height:1.1}
+.main.small{font-size:30px}.main.smaller{font-size:22px}
+.brand{display:flex;justify-content:space-between;align-items:center;margin:16px 4px 14px;font-weight:700;font-size:15px}
+.brand i{font-style:normal;font-weight:500;font-size:12px;opacity:.55}
+.dots{display:flex;gap:5px}.dots b{width:9px;height:9px;border-radius:50%;background:var(--orange)}
+.dots b:nth-child(2){background:#2c353b}.dots b:nth-child(3){background:#9aa092}
+.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+button{
+  font:700 22px 'Space Grotesk',system-ui,sans-serif;height:62px;border:0;border-radius:18px;cursor:pointer;
+  background:var(--key);color:var(--ink);
+  box-shadow:0 -2px 0 #fff inset,0 6px 0 var(--key-lo),0 9px 12px #0003;
+  transition:transform .07s,box-shadow .07s;user-select:none;-webkit-tap-highlight-color:transparent;
+}
+button:active,button.hit{transform:translateY(5px);box-shadow:0 -2px 0 #fff inset,0 1px 0 var(--key-lo),0 2px 4px #0003}
+button.fn{background:var(--dark);color:#e9ece4;box-shadow:0 -2px 0 #4a565e inset,0 6px 0 var(--dark-lo),0 9px 12px #0004}
+button.fn:active,button.fn.hit{box-shadow:0 -2px 0 #4a565e inset,0 1px 0 var(--dark-lo),0 2px 4px #0004}
+button.op{background:var(--orange);color:#fff;box-shadow:0 -2px 0 #ff9a6e inset,0 6px 0 var(--orange-lo),0 9px 12px #0004}
+button.op:active,button.op.hit{box-shadow:0 -2px 0 #ff9a6e inset,0 1px 0 var(--orange-lo),0 2px 4px #0004}
+button.op.on{background:#fff;color:var(--orange)}
+button.wide{grid-column:span 2}
+button:focus-visible{outline:3px solid #19a7ff;outline-offset:3px}
+.hist{margin-top:20px;border-top:2px dashed #0002;padding-top:12px}
+.hist-h{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;margin-bottom:8px}
+.hist-h button{height:auto;font-size:12px;padding:5px 10px;border-radius:10px;box-shadow:0 3px 0 var(--key-lo)}
+.hist ul{list-style:none;padding:0;max-height:112px;overflow:auto;font-family:'DM Mono',monospace;font-size:13px}
+.hist li{display:flex;justify-content:space-between;gap:10px;padding:6px 8px;border-radius:8px;cursor:pointer}
+.hist li:hover{background:#0000000d}.hist li span:last-child{font-weight:500}
+.empty{opacity:.55;font-size:13px;padding:6px 8px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,30px);background:#fff;color:var(--ink);
+  padding:9px 16px;border-radius:12px;color:#1c2420;font-size:14px;font-weight:700;opacity:0;transition:.25s;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+html[data-theme=night]{--bg:#0d1114;--body:#262d33;--body-lo:#161b1f;--ink:#e9ece4;--key:#3a444b;--key-lo:#1b2125;
+  --lcd:#e9a63c;--lcd-ink:#3a2200;--dark:#171c20;--dark-lo:#06080a}
+html[data-theme=night] .lcd{box-shadow:0 6px 14px #7a4a0088 inset,0 0 0 4px var(--body-lo),0 0 0 6px #fff2}
+html[data-theme=night] button.fn{box-shadow:0 -2px 0 #35414a inset,0 6px 0 var(--dark-lo),0 9px 12px #0006}
+html[data-theme=night] button{box-shadow:0 -2px 0 #53606a inset,0 6px 0 var(--key-lo),0 9px 12px #0005}
+html[data-theme=night] button:active,html[data-theme=night] button.hit{box-shadow:0 -2px 0 #53606a inset,0 1px 0 var(--key-lo)}
+.tools{display:flex;gap:6px}
+.tg{height:28px;font-size:12px;padding:0 10px;border-radius:9px;box-shadow:0 3px 0 var(--key-lo)}
+.tg:active{transform:translateY(2px);box-shadow:0 1px 0 var(--key-lo)}
+.tg[aria-pressed=true]{background:var(--orange);color:#fff;box-shadow:0 3px 0 var(--orange-lo)}
+.sci-pad{display:none;margin-bottom:12px}.sci-pad button{height:46px;font-size:17px;border-radius:14px}
+.calc.sci .sci-pad{display:grid}
+@keyframes pop{from{transform:scale(1.06);opacity:.4}to{transform:none;opacity:1}}
+.main.pop{animation:pop .22s ease-out;transform-origin:right center}
+.calc{position:relative;transition:transform .12s ease-out}
+.calc::before{content:"";position:absolute;inset:0;border-radius:34px;pointer-events:none;z-index:2;
+  background:radial-gradient(280px circle at var(--mx,30%) var(--my,0%),#fff6,#0000 70%);mix-blend-mode:soft-light}
+.info{margin:12px 4px 0;font:500 13px/1.6 'Space Grotesk','Segoe UI',Tahoma,sans-serif;min-height:46px}
+#words{font-weight:700}#scale{opacity:.65}#warn{color:var(--orange-lo);font-weight:700}
+.tools2{display:flex;gap:6px;margin:6px 4px 0;flex-wrap:wrap}
+.hist{background:#fbfaf5;color:#1c2420;border:0;border-radius:6px 6px 0 0;margin-top:22px;padding:12px 12px 20px;
+  -webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/12px 100%;
+  mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/12px 100%}
+.hist li.print{animation:feed .4s steps(7) both}
+@keyframes feed{from{transform:translateY(-110%);opacity:0}}
+@media (max-width:380px){button{height:56px;font-size:20px}.calc{padding:16px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main class="calc" aria-label="Calculator">
+  <div class="lcd" id="lcd" title="Click to copy">
+    <div class="top"><span id="mode"></span><span>COPY</span></div>
+    <div class="expr" id="expr"></div>
+    <div class="main" id="main" aria-live="polite">0</div>
+  </div>
+  <div class="info"><div id="words" dir="rtl"></div><div id="scale" dir="rtl"></div><div id="warn" dir="rtl"></div></div>
+  <div class="tools2">
+    <button class="tg" id="bSpeak">Speak</button>
+    <button class="tg" id="bShare">Replay link</button>
+    <button class="tg" id="tAr" aria-pressed="false">٣ Arabic digits</button>
+  </div>
+  <div class="brand"><span>Calc One <i>Model 01</i></span><div class="tools">
+    <button class="tg" id="tSci" aria-pressed="false" title="Scientific keys">Sci</button>
+    <button class="tg" id="tTheme" aria-pressed="false" title="Night theme">Night</button>
+    <button class="tg" id="tSnd" aria-pressed="false" title="Key sound">Sound</button>
+  </div></div>
+  <div class="pad sci-pad" id="sci">
+    <button class="fn" data-k="sqrt" aria-label="Square root">√</button>
+    <button class="fn" data-k="sq" aria-label="Square">x²</button>
+    <button class="fn" data-k="inv" aria-label="Reciprocal">1/x</button>
+    <button class="fn" data-k="pi">π</button>
+    <button class="op" data-k="^" aria-label="Power">xʸ</button>
+    <button class="fn" data-k="ln">ln</button>
+    <button class="fn" data-k="log">log</button>
+    <button class="fn" data-k="e">e</button>
+  </div>
+  <div class="pad" id="pad">
+    <button class="fn" data-k="C">AC</button>
+    <button class="fn" data-k="±" aria-label="Toggle sign">±</button>
+    <button class="fn" data-k="%">%</button>
+    <button class="op" data-k="/" aria-label="Divide">÷</button>
+    <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+    <button class="op" data-k="*" aria-label="Multiply">×</button>
+    <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+    <button class="op" data-k="-" aria-label="Subtract">−</button>
+    <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+    <button class="op" data-k="+" aria-label="Add">+</button>
+    <button data-k="0">0</button><button data-k=".">.</button>
+    <button class="fn" data-k="⌫" aria-label="Backspace">⌫</button>
+    <button class="op" data-k="=">=</button>
+  </div>
+  <section class="hist">
+    <div class="hist-h"><span>Paper tape</span><button id="clearH">Clear</button></div>
+    <ul id="hist"></ul>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+(()=>{
+  const $=id=>document.getElementById(id);
+  const S={cur:'0',prev:null,op:null,fresh:false,err:false,hist:[]};
+  const SYM={'+':'+','-':'−','*':'×','/':'÷','^':'^'};
+  const U={sqrt:[x=>x<0?null:Math.sqrt(x),'√'],sq:[x=>x*x,'sqr'],inv:[x=>x===0?null:1/x,'1/'],ln:[x=>x<=0?null:Math.log(x),'ln'],log:[x=>x<=0?null:Math.log10(x),'log']};
+  let ac;
+  try{S.hist=JSON.parse(localStorage.getItem('calc-hist')||'[]')}catch(e){}
+
+  const clean=n=>String(parseFloat(n.toPrecision(12)));
+  const pretty=s=>{
+    if(S.err)return 'Error';
+    const neg=s.startsWith('-'),[i,d]=s.replace('-','').split('.');
+    let out=i.replace(/\B(?=(\d{3})+(?!\d))/g,',');
+    if(s.includes('e'))out=s.replace('-','');
+    if(d!==undefined)out+='.'+d;
+    const t=(neg?'-':'')+out;return S.ar?t.replace(/\d/g,c=>'٠١٢٣٤٥٦٧٨٩'[c]).replace(/,/g,'٬').replace(/\./g,'٫'):t;
+  };
+  const calc=(a,o,b)=>{
+    a=parseFloat(a);b=parseFloat(b);
+    if(o==='/'&&b===0)return null;
+    const r={'+':a+b,'-':a-b,'*':a*b,'/':a/b,'^':Math.pow(a,b)}[o];
+    return isFinite(r)?clean(r):null;
+  };
+  const O=['','واحد','اثنان','ثلاثة','أربعة','خمسة','ستة','سبعة','ثمانية','تسعة','عشرة','أحد عشر','اثنا عشر','ثلاثة عشر','أربعة عشر','خمسة عشر','ستة عشر','سبعة عشر','ثمانية عشر','تسعة عشر'];
+  const Tn=['','','عشرون','ثلاثون','أربعون','خمسون','ستون','سبعون','ثمانون','تسعون'];
+  const H=['','مئة','مئتان','ثلاثمئة','أربعمئة','خمسمئة','ستمئة','سبعمئة','ثمانمئة','تسعمئة'];
+  function words(s){
+    const neg=s.startsWith('-'),[i,d]=s.replace('-','').split('.');
+    if(i.length>12||s.includes('e'))return '';
+    const b3=n=>{const p=[],h=n/100|0,x=n%100;if(h)p.push(H[h]);
+      if(x&&x<20)p.push(O[x]);else if(x){const o=x%10;p.push(o?O[o]+' و'+Tn[x/10|0]:Tn[x/10|0])}return p.join(' و')};
+    const n=+i,out=[];
+    [[1e9,['مليار','ملياران','مليارات']],[1e6,['مليون','مليونان','ملايين']],[1e3,['ألف','ألفان','آلاف']]].forEach(([u,N])=>{
+      const g=Math.floor(n/u)%1000;
+      if(g)out.push(g===1?N[0]:g===2?N[1]:g<=10?b3(g)+' '+N[2]:b3(g)+' '+N[0]);
+    });
+    if(n%1000)out.push(b3(n%1000));
+    if(!out.length)out.push('صفر');
+    return (neg?'سالب ':'')+out.join(' و')+(d?' فاصلة '+[...d].map(c=>c==='0'?'صفر':O[+c]).join(' '):'');
+  }
+  const T=[[31536000,'سنة'],[2592000,'شهر'],[604800,'أسبوع'],[86400,'يوم'],[3600,'ساعة'],[60,'دقيقة']];
+  const L=[[8849,'ارتفاع إيفرست'],[828,'ارتفاع برج خليفة'],[139,'ارتفاع الهرم الأكبر'],[40075000,'محيط الأرض'],[384400000,'المسافة للقمر']];
+  function scale(s){
+    const v=Math.abs(parseFloat(s));if(!isFinite(v)||v<10)return '';
+    const u=T.find(x=>v>=x[0]);
+    if(u)return 'كثواني: '+(+(v/u[0]).toFixed(1))+' '+u[1];
+    const b=L.reduce((a,c)=>Math.abs(Math.log(v/c[0]))<Math.abs(Math.log(v/a[0]))?c:a);
+    return 'كأمتار: '+(+(v/b[0]).toFixed(2))+'× '+b[1];
+  }
+  function check(a,o,b){
+    a=+a;b=+b;
+    if(o==='/'&&b!==0&&Math.abs(b)<0.001)return 'قسمة على رقم صغير جداً، راجع الرقم';
+    if(o==='*'&&(a===0||b===0))return 'الضرب في صفر بيصفّر النتيجة';
+    if(o==='^'&&b>20)return 'أس كبير، النتيجة هتكبر بسرعة';
+    const x=calc(a,o,b);if(x&&Math.abs(x)>=1e12)return 'نتيجة ضخمة جداً، اتأكد من الأرقام';
+    return '';
+  }
+  const M={'.':'o','+':'p','-':'m','*':'x','/':'d','=':'y','^':'u','%':'q','±':'n','⌫':'b',sqrt:'r',sq:'s',inv:'i',ln:'l',log:'g',pi:'k',e:'t'};
+  const RM=Object.fromEntries(Object.entries(M).map(([a,b])=>[b,a]));
+  const rec=k=>{S.keys=k==='C'?'':(S.keys||'')+(M[k]||k)};
+  function replay(q,i=0){
+    if(i>=q.length)return;
+    const k=RM[q[i]]||q[i];
+    if(/^\d$/.test(k)||Object.values(RM).includes(k)){
+      const b=document.querySelector(`button[data-k="${CSS.escape(k)}"]`);
+      if(b){b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),170)}
+      press(k);
+    }
+    setTimeout(()=>replay(q,i+1),430);
+  }
+  function render(){
+    const m=$('main'),t=pretty(S.cur);
+    m.textContent=t;
+    if(S.pop){m.classList.remove('pop');void m.offsetWidth;S.pop=false;requestAnimationFrame(()=>m.classList.add('pop'))}
+    m.classList.toggle('smaller',t.length>16);m.classList.toggle('small',t.length>10&&t.length<=16);
+    $('expr').textContent=S.op?`${pretty(S.prev)} ${SYM[S.op]}`:'';
+    $('mode').textContent=S.op?'OP '+SYM[S.op]:'';
+    $('words').textContent=S.err?'':words(S.cur);$('scale').textContent=S.err?'':scale(S.cur);$('warn').textContent=S.warn||'';
+    document.querySelectorAll('.op').forEach(b=>b.classList.toggle('on',b.dataset.k===S.op&&S.fresh));
+    const ul=$('hist');ul.innerHTML='';
+    if(!S.hist.length){ul.innerHTML='<li class="empty">Your calculations show up here.</li>';return}
+    S.hist.slice().reverse().forEach(h=>{
+      const li=document.createElement('li');
+      li.innerHTML=`<span>${h.e}</span><span>${pretty(h.r)}</span>`;
+      li.onclick=()=>{S.cur=h.r;S.prev=S.op=null;S.fresh=true;S.err=false;render()};
+      ul.appendChild(li);
+    });
+    if(S.tape){ul.firstChild.classList.add('print');S.tape=false}
+  }
+  function save(){try{localStorage.setItem('calc-hist',JSON.stringify(S.hist.slice(-30)))}catch(e){}}
+  const P=[261.6,293.7,329.6,392,440,523.3,587.3,659.3,784,880];
+  function note(f,t=0,d=.14){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+t;
+    o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.08,n);g.gain.exponentialRampToValueAtTime(.0001,n+d);
+    o.connect(g);g.connect(ac.destination);o.start(n);o.stop(n+d)}catch(e){}}
+  function tick(k){if(!S.snd)return;navigator.vibrate&&navigator.vibrate(8);note(/^\d$/.test(k)?P[+k]:k==='='?392:196,0,.12)}
+  function melody(x){if(S.snd)[...String(x).replace(/\D/g,'')].slice(0,8).forEach((c,i)=>note(P[+c]*2,.12+i*.11,.2))}
+  function press(k){
+    tick(k);S.warn='';rec(k);
+    if(S.err&&k!=='C'){S.cur='0';S.err=false;S.prev=S.op=null}
+    if(k in U){
+      const [f,n]=U[k],r=f(parseFloat(S.cur));
+      if(r===null||!isFinite(r)){S.err=true;S.cur='0';S.op=null}
+      else{S.hist.push({e:`${n}(${pretty(S.cur)})`,r:clean(r)});save();S.tape=true;S.cur=clean(r);S.fresh=true;S.pop=true}
+    }else if(k==='pi'||k==='e'){S.cur=clean(k==='pi'?Math.PI:Math.E);S.fresh=true;S.pop=true}
+    else if(/^\d$/.test(k)){
+      if(S.fresh){S.cur=k;S.fresh=false}
+      else if(S.cur.replace(/[-.]/g,'').length<12)S.cur=S.cur==='0'?k:S.cur==='-0'?'-'+k:S.cur+k;
+    }else if(k==='.'){
+      if(S.fresh){S.cur='0.';S.fresh=false}else if(!S.cur.includes('.'))S.cur+='.';
+    }else if('+-*/^'.includes(k)){
+      if(S.op&&!S.fresh){
+        const r=calc(S.prev,S.op,S.cur);
+        if(r===null){S.err=true;S.cur='0';render();return}
+        S.cur=r;
+      }
+      S.prev=S.cur;S.op=k;S.fresh=true;
+    }else if(k==='='||k==='Enter'){
+      if(!S.op)return;
+      S.warn=check(S.prev,S.op,S.cur);
+      const r=calc(S.prev,S.op,S.cur);
+      if(r===null){S.err=true;S.cur='0';S.op=null;render();return}
+      S.hist.push({e:`${pretty(S.prev)} ${SYM[S.op]} ${pretty(S.cur)}`,r});save();S.tape=true;
+      S.cur=r;S.prev=S.op=null;S.fresh=true;S.pop=true;melody(r);
+    }else if(k==='C'){S.cur='0';S.prev=S.op=null;S.fresh=false;S.err=false}
+    else if(k==='±'){S.cur=S.cur.startsWith('-')?S.cur.slice(1):(S.cur==='0'?'0':'-'+S.cur)}
+    else if(k==='%'){S.cur=clean(S.op?parseFloat(S.prev)*parseFloat(S.cur)/100:parseFloat(S.cur)/100);S.fresh=!S.op;if(S.op)S.fresh=false}
+    else if(k==='⌫'){
+      if(S.fresh)return;
+      S.cur=S.cur.length>1&&!(S.cur.length===2&&S.cur.startsWith('-'))?S.cur.slice(0,-1):'0';
+    }
+    render();
+  }
+  document.querySelectorAll('.pad').forEach(p=>p.addEventListener('click',e=>{const b=e.target.closest('button');if(b)press(b.dataset.k)}));
+  $('clearH').onclick=()=>{S.hist=[];save();render()};
+  const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1300)};
+  $('lcd').onclick=()=>{
+    const v=S.err?'':S.cur;
+    (navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast('Copied '+pretty(v)),()=>toast('Copy not available'));
+  };
+  addEventListener('keydown',e=>{
+    if(e.ctrlKey||e.metaKey||e.altKey)return;
+    let k=e.key;
+    if(k==='Enter'||k==='='){k='=';e.preventDefault()}
+    else if(k==='Backspace')k='⌫';
+    else if(k==='Escape'||k==='Delete')k='C';
+    else if(k===','||k==='.')k='.';
+    else if(!/^[\d+\-*/%^]$/.test(k))return;
+    if(k==='/')e.preventDefault();
+    const btn=document.querySelector(`button[data-k="${CSS.escape(k)}"]`);
+    if(btn){btn.classList.add('hit');setTimeout(()=>btn.classList.remove('hit'),110)}
+    press(k);
+  });
+  const ls=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch(e){}};
+  function toggle(id,key,on,apply){
+    const b=$(id),set=v=>{b.setAttribute('aria-pressed',v);apply(v);ls(key,v?'1':'0')};
+    set(on);b.onclick=()=>set(b.getAttribute('aria-pressed')!=='true');
+  }
+  toggle('tSci','calc-sci',ls('calc-sci')==='1',v=>document.querySelector('.calc').classList.toggle('sci',v));
+  toggle('tTheme','calc-night',ls('calc-night')==='1',v=>{document.documentElement.dataset.theme=v?'night':'day'});
+  toggle('tSnd','calc-snd',ls('calc-snd')==='1',v=>{S.snd=v});
+  toggle('tAr','calc-ar',ls('calc-ar')==='1',v=>{S.ar=v;render()});
+  $('bSpeak').onclick=()=>{
+    const w=$('words').textContent;
+    if(!w||!window.speechSynthesis)return toast('Speech is not available');
+    speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(w);u.lang='ar-EG';speechSynthesis.speak(u);
+  };
+  $('bShare').onclick=()=>{
+    if(!S.keys)return toast('Press some keys first');
+    const u=location.href.split('#')[0]+'#'+S.keys;
+    (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Replay link copied'),()=>toast(u));
+  };
+  const el=document.querySelector('.calc');
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)addEventListener('pointermove',e=>{
+    const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;
+    el.style.transform=`perspective(1000px) rotateY(${x*9}deg) rotateX(${-y*9}deg)`;
+    el.style.setProperty('--mx',50+x*100+'%');el.style.setProperty('--my',50+y*100+'%');
+  });
+  render();
+  const q=location.hash.slice(1,61);
+  if(q){if(/[rsilgktu]/.test(q))el.classList.add('sci');setTimeout(()=>replay(q),700)}
+})();
+</script>
+</body>
+</html>
